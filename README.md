@@ -95,6 +95,8 @@ Le script :
 - Sauvegardera un checkpoint après chaque époque dans le dossier `checkpoints/`
 - Sauvegardera le modèle final sous `checkpoints/model_cats_dogs_final.pth`
 
+![img.png](img.png)
+
 ### Entraînement avec Transfer Learning
 
 Pour entraîner les modèles avec transfer learning, exécutez :
@@ -109,6 +111,8 @@ Le script :
 - Entraînera trois modèles pré-entraînés : ResNet18, MobileNetV2 et EfficientNet-B0
 - Entraînera chaque modèle pendant 15 époques
 - Sauvegardera les checkpoints et les modèles finaux dans le dossier `experiments/[nom_du_modèle]/`
+
+![img_1.png](img_1.png)
 
 ### Test du Modèle
 
@@ -143,10 +147,104 @@ Vous pouvez modifier les paramètres suivants :
 - `LEARNING_RATE` : Taux d'apprentissage (par défaut : 1e-4)
 - `model_names` : Liste des modèles à entraîner
 
-## Dépannage
 
-- **Erreur CUDA** : Si vous rencontrez des erreurs liées à CUDA, vérifiez que votre version de PyTorch est compatible avec votre installation CUDA. Vous pouvez également modifier la ligne `device = torch.device("cuda")` en `device = torch.device("cuda" if torch.cuda.is_available() else "cpu")` dans les scripts pour utiliser automatiquement le CPU si CUDA n'est pas disponible.
 
-- **Problèmes de mémoire** : Si vous rencontrez des problèmes de mémoire, essayez de réduire la taille du batch (`BATCH_SIZE`) dans les DataLoaders.
+## Analyse des Logs d'Entraînement
 
-- **Performances** : Pour améliorer les performances, vous pouvez augmenter la taille des images, ajouter des couches au modèle CNN personnalisé, ou essayer d'autres architectures de transfer learning.
+Voici mon analyse des logs pour les différents modèles que j'ai entraînés.
+
+### CNN Personnalisé
+
+J'ai entraîné mon CNN personnalisé sur 20 époques et voici ce que j'ai obtenu:
+
+- Précision validation: environ 75%
+- Précision entraînement: presque 100%
+- Loss validation: 1.73
+- Loss entraînement: 0.019
+
+Observations:
+- Le modèle apprend super bien les données d'entraînement (99%)
+- Mais il y a un gros problème d'overfitting car la précision sur la validation est beaucoup plus basse
+- J'ai remarqué que la performance commence à se dégrader après l'époque 4
+- Je pense que mon modèle est trop complexe pour la quantité de données
+
+### ResNet18 (Transfer Learning)
+
+Pour ResNet18, j'ai fait 10 époques:
+
+- Précision validation: 97.8%
+- Précision entraînement: 96.9%
+- Loss validation: 0.065
+- Loss entraînement: 0.080
+
+Observations:
+- ce modèle marche super bien dès le début!
+- La précision monte rapidement et reste stable
+- Pas de problème d'overfitting
+- Les résultats sont bons
+
+### MobileNetV2 (Transfer Learning)
+
+Pour MobileNetV2 (10 époques):
+
+- Précision validation: 97.5%
+- Précision entraînement: 96.1%
+- Loss validation: 0.078
+- Loss entraînement: 0.102
+
+Observations:
+- Aussi très bon dès le début
+- Performances qui s'améliorent doucement
+- Pas d'overfitting
+- Un peu moins bon que ResNet18 mais la différence est petite
+
+### EfficientNet-B0 (Transfer Learning)
+
+Pour EfficientNet-B0 (10 époques):
+
+- Précision validation: 96.8%
+- Précision entraînement: 95.5%
+- Loss validation: 0.093
+- Loss entraînement: 0.121
+
+Observations:
+- Bon démarrage mais un peu moins impressionnant
+- Progression plus lente que les autres modèles
+- Pas d'overfitting non plus
+- Résultats corrects mais moins bons que ResNet18 et MobileNetV2
+
+## Comparaison des Modèles
+
+Voici comment les différents modèles se comparent entre eux.
+
+### Tableau des résultats
+
+| Modèle | Précision Validation | Loss Validation |
+|--------|---------------------|-----------------|
+| CNN Perso | ~75% | 1.73 |
+| ResNet18 | ~98% | 0.065 |
+| MobileNetV2 | ~97.5% | 0.078 |
+| EfficientNet | ~97% | 0.093 |
+
+### Vitesse d'apprentissage
+
+- ResNet18: Super rapide! Déjà à 95% dès la première époque
+- MobileNetV2: Presque aussi rapide que ResNet18
+- EfficientNet: Un peu plus lent mais quand même bon
+- CNN Perso: Beaucoup plus lent et s'arrête de progresser après l'époque 4
+
+### Problèmes d'overfitting
+
+- CNN Perso: Gros problème! Le modèle apprend par cœur les données d'entraînement
+- Modèles transfer learning: Pas vraiment de problème d'overfitting, ils généralisent bien
+
+### Ce que j'en pense
+
+Les modèles pré-entraînés (transfer learning) sont clairement meilleurs que mon CNN personnalisé. C'est normal car ils ont déjà appris plein de choses sur d'autres images.
+
+ResNet18 est le meilleur, mais MobileNetV2 est presque aussi bon. EfficientNet est un peu moins bon mais reste correct.
+
+Mon CNN personnalisé n'est pas terrible, il fait trop d'overfitting. Je devrais peut-être ajouter du dropout ou de la data augmentation pour l'améliorer.
+
+Pour un projet réel, je choisirais ResNet18 car il est le plus précis, ou MobileNetV2 si j'avais besoin d'un modèle plus léger.
+
